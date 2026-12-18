@@ -2,14 +2,14 @@
 
 The Local Government Pension Scheme pays the pensions of council and other public sector staff in England and Wales. It
 is run as 87 separate funds, each with its own investments, and every year each fund sends the government the same set
-of figures (the SF3 return). This project turns nine years of those returns into one tested dataset and a review, in a Jupyter
-notebook, of how the scheme has changed since 2016.
+of figures (the SF3 return). This project turns nine years of those returns into one tested dataset and a 13-page
+written review of how the scheme has changed since 2016.
 
-[Read the review (notebook)](lgps_sector_review.ipynb)
+[Read the report (PDF)](report/LGPS_sector_review_2016-17_to_2024-25.pdf) · [Open the analysis notebook](lgps_sector_review.ipynb)
 
 | | |
 |---|---|
-| ![Assets](charts/assets.png) | ![Net member cash flow](charts/net_member_cash_flow.png) |
+| ![Cover](report/preview-01.png) | ![Summary page](report/preview-02.png) |
 
 It uses Python (pandas and openpyxl) for the ingest, dbt with DuckDB for the SQL models and tests, pytest, a Jupyter
 notebook with matplotlib for the analysis, and GitHub Actions to run everything on each push.
@@ -28,7 +28,7 @@ notebook with matplotlib for the analysis, and GitHub Actions to run everything 
 - Employer contributions jump in the first year of each three-year valuation cycle, so a single year's cash flow can
   give the wrong impression.
 
-The notebook goes through each of these with charts and tables, names the funds that stand out and explains what the
+The report goes through each of these with charts and tables, names the funds that stand out and explains what the
 figures can and can't tell you.
 
 ## How it works
@@ -66,7 +66,7 @@ GitHub Actions runs these on every push and pull request.
 | Sum of individual funds against the government's published England and Wales total, for every year and measure (207 checks, 0.1% tolerance) | All pass |
 | Income lines add up to total income, and expenditure lines to total expenditure, for every fund and year | All pass |
 | One row per fund per year; no negative assets, contributions, benefits or members; costs between 0 and 200bps | All pass |
-| Each fund's opening value equals its closing value the year before | 37 of 690 differ, which are flagged as a warning and listed in the notebook |
+| Each fund's opening value equals its closing value the year before | 37 of 690 differ, which are flagged as a warning and listed in the report |
 | Implied returns within -30% to +45% | Warns if not; none outside |
 | The return calculation, recalculated independently in pandas (pytest) | Matches |
 | The ingest script finds headers wherever they sit (pytest, on test spreadsheets) | Pass |
