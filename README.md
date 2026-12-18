@@ -2,17 +2,17 @@
 
 The Local Government Pension Scheme pays the pensions of council and other public sector staff in England and Wales. It
 is run as 87 separate funds, each with its own investments, and every year each fund sends the government the same set
-of figures (the SF3 return). This project turns nine years of those returns into one tested dataset and a 13-page
-written review of how the scheme has changed since 2016.
+of figures (the SF3 return). This project turns nine years of those returns into one tested dataset and a review, in a Jupyter
+notebook, of how the scheme has changed since 2016.
 
-[Read the report (PDF)](report/LGPS_sector_review_2016-17_to_2024-25.pdf)
+[Read the review (notebook)](lgps_sector_review.ipynb)
 
 | | |
 |---|---|
-| ![Cover](report/preview-01.png) | ![Summary page](report/preview-02.png) |
+| ![Assets](charts/assets.png) | ![Net member cash flow](charts/net_member_cash_flow.png) |
 
-It uses Python (pandas and openpyxl) for the ingest, dbt with DuckDB for the SQL models and tests, pytest, matplotlib
-and ReportLab for the report, and GitHub Actions to run everything on each push.
+It uses Python (pandas and openpyxl) for the ingest, dbt with DuckDB for the SQL models and tests, pytest, a Jupyter
+notebook with matplotlib for the analysis, and GitHub Actions to run everything on each push.
 
 ## What it found
 
@@ -28,7 +28,7 @@ and ReportLab for the report, and GitHub Actions to run everything on each push.
 - Employer contributions jump in the first year of each three-year valuation cycle, so a single year's cash flow can
   give the wrong impression.
 
-The report goes through each of these with charts and tables, names the funds that stand out and explains what the
+The notebook goes through each of these with charts and tables, names the funds that stand out and explains what the
 figures can and can't tell you.
 
 ## How it works
@@ -38,7 +38,7 @@ gov.uk spreadsheets (9 years, 2 layouts)
   -> scripts/ingest.py           one tidy table: fund, year, measure, value
   -> data/processed/lgps_sf3_tidy.csv
   -> dbt (DuckDB)                staging -> intermediate -> marts, with tests
-  -> scripts/build_report.py     charts and the PDF, every number read from the marts
+  -> lgps_sector_review.ipynb    the analysis, queried from the marts
 ```
 
 The government publishes each year's returns as a spreadsheet, and the layout changed in 2023-24. The header row also
@@ -57,10 +57,6 @@ dbt builds the models in three layers:
 Every model and column is described in the YAML file next to it. A small macro (`safe_divide`) stops ratios failing
 when the denominator is zero, and a custom generic test (`within_range`) checks that values stay within sensible bounds.
 
-`scripts/build_report.py` draws the charts and builds the PDF. None of the numbers in the text are typed in by hand;
-they are read from the marts when the report is built, and `report/key_figures.json` stores the headline figures so
-that the tests can check them.
-
 ## Data checks
 
 GitHub Actions runs these on every push and pull request.
@@ -70,7 +66,7 @@ GitHub Actions runs these on every push and pull request.
 | Sum of individual funds against the government's published England and Wales total, for every year and measure (207 checks, 0.1% tolerance) | All pass |
 | Income lines add up to total income, and expenditure lines to total expenditure, for every fund and year | All pass |
 | One row per fund per year; no negative assets, contributions, benefits or members; costs between 0 and 200bps | All pass |
-| Each fund's opening value equals its closing value the year before | 37 of 690 differ, which are flagged as a warning and listed in the report |
+| Each fund's opening value equals its closing value the year before | 37 of 690 differ, which are flagged as a warning and listed in the notebook |
 | Implied returns within -30% to +45% | Warns if not; none outside |
 | The return calculation, recalculated independently in pandas (pytest) | Matches |
 | The ingest script finds headers wherever they sit (pytest, on test spreadsheets) | Pass |
@@ -84,8 +80,8 @@ pip install -r requirements.txt
 export DBT_PROFILES_DIR=$(pwd)
 
 dbt build                          # models and tests, into lgps.duckdb
-python scripts/build_report.py     # charts and the PDF in report/
 pytest python_tests
+jupyter notebook lgps_sector_review.ipynb
 ```
 
 To rebuild `data/processed/lgps_sf3_tidy.csv` from the original spreadsheets, download the "Pension funds data table"
@@ -100,7 +96,7 @@ SF3 returns for 2016-17 to 2024-25. Contains public sector information licensed 
 
 SF3 is a statistical return and the figures are unaudited. It has no information on liabilities, so nothing here says
 how well funded a scheme is, and the returns are my own estimates from opening and closing values and cash flows
-(Modified Dietz) since SF3 doesn't report them. Appendix A of the report covers the method and its limits in full.
+(Modified Dietz) since SF3 doesn't report them. Section 4 and the limits at the end of the notebook cover the method in more detail.
 
 This is my own analysis of public data and is not investment advice.
 

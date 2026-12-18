@@ -15,5 +15,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: dbt build
-      - run: python scripts/build_report.py
+      - run: jupyter nbconvert --to notebook --execute lgps_sector_review.ipynb --output /tmp/executed.ipynb
       - run: pytest -q python_tests
