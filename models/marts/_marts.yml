@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: fct_fund_year
+    description: >
+      One row per LGPS fund per financial year, with the cash flow, return, cost and
+      maturity measures used in the report. Money in £000s; rates are decimals.
+    columns:
+      - name: fund_year_key
+        description: ecode and year joined, e.g. E5030_2024-25.
+        data_tests: [unique, not_null]
+      - name: ecode
+        description: MHCLG fund code.
+        data_tests: [not_null]
+      - name: assets_start
+        description: Market value of the fund on 1 April.
+        data_tests:
+          - not_null
+          - within_range: {arguments: {min_value: 0, max_value: 100000000}}
+      - name: assets_end
+        description: Market value of the fund on 31 March.
+        data_tests:
+          - not_null
+          - within_range: {arguments: {min_value: 0, max_value: 100000000}}
+      - name: benefits_paid
+        description: Pensions plus retirement, optional and death lump sums plus other benefits.
+      - name: contributions
+        description: Employee plus employer contributions.
+      - name: net_member_cash_flow
+        description: >
+          Contributions and transfers in, less benefits, transfers out and Pensions Act
+          premiums. Negative means the fund pays out more to members than it collects,
+          before investment income.
+      - name: external_flows
+        description: >
+          All income except investment income, less all expenditure except management
+          costs. These are the flows that change the fund's value without being investment return.
+      - name: income_yield
+        description: Investment income as a share of average assets over the year.
+      - name: income_cover_after_member_flows
+        description: Investment income left after covering any member cash shortfall, as a share of investment income.
+      - name: management_cost_bps
+        description: >
+          SF3 management costs (investment management, administration, oversight and
+          governance) in basis points of average assets.
+        data_tests:
+          - within_range: {arguments: {min_value: 0, max_value: 200}}
+      - name: implied_net_return
+        description: >
+          Investment return net of management costs, implied from the opening and
+          closing values and the year's cash flows (Modified Dietz, flows assumed
+          mid-year). This is an estimate, since SF3 does not report performance.
+        data_tests:
+          - within_range: {arguments: {min_value: -0.3, max_value: 0.45}, config: {severity: warn}}
+      - name: pensioners_per_active
+        description: Pensioners per contributing member, a simple maturity measure.
+      - name: size_band
+        description: Fund size band on 1 April.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1. Under £2bn', '2. £2bn to £5bn', '3. £5bn to £10bn', '4. Over £10bn']
+
+  - name: fct_sector_year
+    description: >
+      Sector totals and fund distributions per year, summed from individual funds.
+      The published totals are used only to reconcile, in the tests.
+    columns:
+      - name: year
+        data_tests: [unique, not_null]
+      - name: funds
+        description: Number of funds returning SF3 data that year.
+        data_tests:
+          - within_range: {arguments: {min_value: 80, max_value: 95}}

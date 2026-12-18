@@ -1,0 +1,22 @@
+name: 'lgps_benchmark'
+version: '2.0.0'
+config-version: 2
+profile: 'lgps_benchmark'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  lgps_benchmark:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

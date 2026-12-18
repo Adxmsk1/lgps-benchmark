@@ -1,0 +1,7 @@
+lgps_benchmark:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'lgps.duckdb'
+      threads: 4

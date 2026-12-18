@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_sf3__tidy
+    description: >
+      Every value from the nine annual SF3 "Pension funds data table" spreadsheets
+      (2016-17 to 2024-25), one row per fund, year and measure. Built by
+      scripts/ingest.py from the files MHCLG publishes on gov.uk.
+    columns:
+      - name: ecode
+        description: MHCLG fund code. EW001, E9999 and W9999 are the published England and Wales, England and Wales-only totals.
+        data_tests: [not_null]
+      - name: local_authority
+        description: Administering authority (fund) name as published, with footnote markers removed.
+        data_tests: [not_null]
+      - name: year
+        description: Financial year, e.g. 2024-25 (1 April to 31 March).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['2016-17','2017-18','2018-19','2019-20','2020-21','2021-22','2022-23','2023-24','2024-25']
+      - name: year_end
+        description: Calendar year in which the financial year ends.
+      - name: measure
+        description: SF3 measure code, e.g. contrib_emper (employer contributions). Mapped to readable names in int_fund_year_pivoted.
+        data_tests: [not_null]
+      - name: value
+        description: £000s for money measures, headcount for membership measures.
+        data_tests: [not_null]
+      - name: row_type
+        description: fund for an individual fund, published_total for a government-published total.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['fund', 'published_total']

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+.user.yml
+
+# the gov.uk spreadsheets: download them to rebuild data/processed from scratch
+data/raw/
+
+.env
+.DS_Store

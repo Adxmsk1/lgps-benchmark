@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_fund_year_pivoted
+    description: >
+      One row per fund (or published total) per year, with each SF3 measure pivoted into
+      a named column. Money in £000s, membership as headcount.
+    columns:
+      - name: fund_year_key
+        description: ecode and year joined, e.g. E5030_2024-25.
+        data_tests: [unique, not_null]
